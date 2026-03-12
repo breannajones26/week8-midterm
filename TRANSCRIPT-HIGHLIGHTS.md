@@ -1,20 +1,36 @@
-# Dance Class Tracker - Development Transcript Highlights
+# Dance Class Tracker – Development Transcript Highlights
 
 ## Project Overview
-A web app for dancers to log and track the classes they've taken, built with HTML, CSS, and vanilla JavaScript.
+
+For this project, I built a small web application called **Dance Class Tracker**. The goal of the app is to help dancers log and keep track of the classes they take. I built the project using **HTML, CSS, and vanilla JavaScript**, focusing on making the features reliable and easy to use rather than overly complex.
+
+While developing the app, I used AI to help review the code, identify bugs, and suggest improvements to make the application more stable and secure.
 
 ---
 
-## Core Requirements Implemented
+# Core Requirements Implemented
 
-### 1. Data Persistence (localStorage)
-- Data stored as JSON array in localStorage
-- Helper functions created:
-  - `getClasses()` - retrieves all classes from localStorage
-  - `saveClasses(classes)` - saves classes array to localStorage
+## 1. Data Persistence (localStorage)
 
-### 2. Class Data Model
-Each class entry contains:
+One of the main requirements for the project was storing data so it wouldn’t disappear when the page refreshes. I used **localStorage** to save the user’s dance class entries.
+
+Instead of storing everything as one long string, I stored the data as a **JSON array**, which made it much easier to add, edit, and delete classes.
+
+To keep things organized, I created two helper functions:
+
+* `getClasses()` – retrieves all saved classes from localStorage
+* `saveClasses(classes)` – saves the updated classes array back to localStorage
+
+These functions made the rest of the code much cleaner because the storage logic was handled in one place.
+
+---
+
+## 2. Class Data Model
+
+Each dance class entry contains several pieces of information so users can easily remember details about the class.
+
+Example structure:
+
 ```javascript
 {
   id: "unique-id",
@@ -23,6 +39,268 @@ Each class entry contains:
   date: "2026-03-09",
   location: "Downtown Dance Studio",
   notes: "Worked on floor work and transitions"
+}
+```
+
+This structure allowed the app to consistently manage and display class information.
+
+---
+
+## 3. Adding a Class
+
+Users can log a new class using a form. I designed the form to capture the main information someone would want to remember about a dance class.
+
+The form includes:
+
+* Class name (dropdown with 14 dance styles)
+* Instructor name
+* Date of the class
+* Location
+* Optional notes
+
+Once submitted, the class gets saved and immediately appears in the class list.
+
+---
+
+## 4. Viewing Saved Classes
+
+All saved classes are displayed as **cards** in the main content area.
+
+Each card shows:
+
+* the dance style
+* instructor name
+* location
+* notes
+* class date
+
+Classes are automatically sorted so that the **newest classes appear first**, which makes it easier to see the most recent activity.
+
+---
+
+## 5. Editing and Deleting Classes
+
+Each class card includes options to **edit or delete** the entry.
+
+When editing a class:
+
+* a modal form opens
+* the existing information is pre-filled
+* users can update any field and save the changes
+
+For deleting, a confirmation dialog appears to prevent accidental removal.
+
+All changes are saved immediately to localStorage.
+
+---
+
+# Authentication System
+
+To expand the project beyond the basic requirements, I implemented a simple **authentication system**.
+
+Users can:
+
+* Sign up with a username and password
+* Log in to access their classes
+* Log out from the application
+
+I also added **session persistence**, so users remain logged in even if they refresh the page.
+
+Key authentication functions include:
+
+```javascript
+signup(username, password)
+login(username, password)
+logout()
+getCurrentUser()
+checkAuthState()
+```
+
+These functions manage the login process and update the interface depending on whether a user is logged in or not.
+
+---
+
+# Responsive Design
+
+I designed the layout so it works on **both desktop and mobile devices**.
+
+The layout adjusts depending on screen size using responsive CSS.
+
+### Breakpoints
+
+| Screen Size | Width     | Description                    |
+| ----------- | --------- | ------------------------------ |
+| Desktop     | 769px+    | Centered layout with container |
+| Tablet      | 481–768px | Slightly smaller layout        |
+| Mobile      | 320–480px | Stacked layout                 |
+| Small       | <320px    | Compact text and spacing       |
+
+### Mobile Improvements
+
+For mobile devices I added:
+
+* stacked headers
+* larger buttons for easier tapping
+* full-width forms
+* vertically stacked card layouts
+* full-screen modal forms
+
+These changes make the app easier to use on a phone.
+
+---
+
+# Code Review and Bug Fixes
+
+During development, I asked AI to review my code and help identify possible bugs or issues. Several improvements came out of that review.
+
+### Major Issues Found
+
+| Issue                        | Severity | Fix Applied                                 |
+| ---------------------------- | -------- | ------------------------------------------- |
+| XSS vulnerability            | Critical | Added `escapeHtml()` to sanitize user input |
+| Classes shared between users | Critical | Created user-specific storage keys          |
+| Date timezone bug            | Medium   | Adjusted date parsing to use local time     |
+| Deprecated `substr()` usage  | Medium   | Replaced with `substring()`                 |
+| Missing error handling       | Medium   | Added try/catch around localStorage calls   |
+| Missing validation           | Minor    | Added input validation and trimming         |
+
+These fixes made the application much more stable and secure.
+
+---
+
+# Security Improvements
+
+To prevent potential security issues, I added a function that escapes HTML before displaying user input.
+
+```javascript
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+```
+
+This prevents users from injecting HTML or scripts into the application.
+
+I also created a function that ensures each user’s classes are stored separately.
+
+```javascript
+function getClassesKey() {
+  const user = getCurrentUser();
+  return user ? `dct_classes_${user.id}` : STORAGE_KEY;
+}
+```
+
+---
+
+# Filtering and Sorting
+
+To make the class list easier to navigate, I added filtering and sorting options.
+
+Users can filter by:
+
+* dance style
+* instructor
+
+Users can also sort classes by:
+
+* newest date
+* oldest date
+* style (A–Z)
+* instructor name (A–Z)
+
+Filter dropdowns automatically update based on the classes that exist.
+
+---
+
+# Edge Cases Handled
+
+While testing the app, I tried several different user actions to see where the app might break.
+
+Some examples included:
+
+* submitting forms with missing data
+* deleting a class while filters are active
+* editing a class that was already removed
+* displaying entries with missing dates
+
+I added checks and fallback values so the app would not crash in these situations.
+
+Example:
+
+```javascript
+function formatDate(dateString) {
+  if (!dateString || typeof dateString !== 'string') {
+    return 'No date';
+  }
+}
+```
+
+---
+
+# Production Reliability Improvements
+
+To improve reliability, I added additional validation rules.
+
+| Field      | Validation           |
+| ---------- | -------------------- |
+| Instructor | Required, trimmed    |
+| Location   | Optional             |
+| Notes      | Optional             |
+| Username   | Minimum 2 characters |
+| Password   | Minimum 4 characters |
+
+I also added error handling for localStorage operations to prevent crashes if storage fails.
+
+---
+
+# Accessibility Improvements
+
+I added several accessibility attributes to make the interface easier to use for assistive technologies.
+
+Examples include:
+
+* `aria-label` for buttons
+* `aria-required` for required form inputs
+* modal dialog roles
+* labeled dropdown filters
+
+---
+
+# Tech Stack
+
+This project was built using:
+
+* HTML5 for structure
+* CSS3 for styling and responsive layout
+* Vanilla JavaScript for application logic
+* localStorage for client-side data storage
+
+No frameworks were used so that I could focus on understanding the core JavaScript functionality.
+
+---
+
+# File Structure
+
+```
+dance-class-tracker/
+├── index.html
+├── styles.css
+├── script.js
+├── PLAN.md
+├── README.md
+└── TRANSCRIPT-HIGHLIGHTS.md
+```
+
+---
+
+# How to Run
+
+1. Open `index.html` in any browser
+2. Create a user account
+3. Start logging dance classes
+
+No server or build tools are required.
 }
 ```
 
