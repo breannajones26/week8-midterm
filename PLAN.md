@@ -1,219 +1,232 @@
-# Dance Class Tracker - App Plan
+# Dance Class Tracker – Project Plan
 
-## Overview
+## Project Overview
 
-A simple, beginner-friendly web app that lets dancers log and track the classes they've taken. Users can record class details including instructor, dance style, date, and personal notes. All data is stored locally in the browser using localStorage.
+Dance Class Tracker is a web application designed to help dancers and instructors organize and manage their dance classes. Users can log in to their account and create, edit, delete, and view dance class entries while keeping track of important information such as dance style, instructor, location, and notes.
 
----
-
-## Tech Stack
-
-- **HTML5** - Structure and semantic markup
-- **CSS3** - Styling with CSS variables for easy theming
-- **Vanilla JavaScript** - Logic and localStorage management
-- **localStorage** - Client-side data persistence
+The application uses authentication and a cloud database so that each user can securely store and manage their own dance classes.
 
 ---
 
-## File Structure
+# Goals
 
-```
-dance-class-tracker/
-├── index.html      # Main HTML page
-├── styles.css      # All styles
-├── script.js       # Application logic
-├── PLAN.md         # This file
-└── README.md       # Setup instructions
-```
+The goal of this project is to build a functional web application that demonstrates:
 
----
-
-## Core Features
-
-### 1. Add Class Entry
-**Status:** Implemented
-
-| Field | Type | Location |
-|-------|------|----------|
-| Style/Class Name | Dropdown | `index.html:47` - `<select id="classStyle">` |
-| Instructor Name | Text input | `index.html:51` - `<input id="classInstructor">` |
-| Date of Class | Date picker | `index.html:43` - `<input type="date" id="classDate">` |
-| Difficulty Level | Dropdown | `index.html:59` - `<select id="classDifficulty">` |
-| Personal Notes | Textarea | `index.html:67` - `<textarea id="classNotes">` |
-| Studio (optional) | Text input | `index.html:55` - `<input id="classStudio">` |
-
-**Logic:** `script.js:addClass()` (line 60) - saves to localStorage
+* User authentication
+* Cloud-based data storage
+* CRUD functionality
+* Responsive design
+* Clean and maintainable JavaScript code
+* Deployment to a live production environment
 
 ---
 
-### 2. View Saved Classes
-**Status:** Implemented
+# Target Users
 
-- **Display location:** `index.html:21` - `<div id="classList">`
-- **Render function:** `script.js:renderClasses()` (line 117)
-- **Sorting:** Newest first by date
-- **Shows:** Date, style badge, instructor, difficulty, notes
+* Dance students tracking their classes
+* Dance instructors organizing lessons
+* Studio members managing their schedules
 
 ---
 
-### 3. Edit or Delete Entries
-**Status:** Implemented
+# Tech Stack
 
-| Action | UI Element | Function |
-|--------|------------|----------|
-| Edit | "Edit" button on each card | `script.js:openEditModal()` (line 197) |
-| Delete | "Delete" button on each card | `script.js:deleteClass()` (line 84) |
-| Save changes | Form submit | `script.js:updateClass()` (line 72) |
+Frontend
 
----
+* HTML
+* CSS
+* JavaScript (Vanilla JS)
 
-### 4. Basic UI Layout
-**Status:** Implemented
+Backend Services
 
-```
-┌─────────────────────────────────────────────────────┐
-│  HEADER: Title + [+ Add Class] button               │  ← index.html:13-16
-├─────────────────────────────────────────────────────┤
-│  NAV TABS: [Classes] [Instructors] [Styles]         │  ← index.html:18-22
-├─────────────────────────────────────────────────────┤
-│  CONTENT AREA:                                      │
-│  ┌───────────────────────────────────────────────┐ │
-│  │  Class Card                                    │ │  ← Rendered by JS
-│  │  Date • Style Badge                           │ │
-│  │  Instructor Name                              │ │
-│  │  Difficulty Level                             │ │
-│  │  Notes...                        [Edit][Del]  │ │
-│  └───────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────┘
-│  MODAL: Add/Edit form (hidden by default)           │  ← index.html:38-75
-└─────────────────────────────────────────────────────┘
-```
+* Firebase Authentication (user login and accounts)
+* Firebase Firestore (cloud database)
+
+Tools
+
+* Git for version control
+* GitHub for repository hosting
+* GitHub Pages for deployment
 
 ---
 
-## Future Enhancements
+# Data Model
 
-- Filter classes by instructor, style, or date range
-- Statistics dashboard (classes per month, favorite styles)
-- Export data as JSON/CSV
-- Dark mode toggle
+Each user will have their own set of dance classes stored in the database.
 
----
+Example structure:
 
-## Data Model
+users
+└── userId
+└── classes
+└── classId
+- className
+- style
+- instructor
+- date
+- location
+- notes
 
-### Class Entry
-```javascript
-{
-  id: "uuid-string",           // Unique identifier
-  className: "Contemporary",   // Dance style/class name
-  instructor: "Maria Santos",  // Instructor name
-  date: "2026-03-09",          // ISO date string
-  location: "Downtown Dance",  // Studio/location
-  notes: "Worked on turns..."  // Personal notes
-}
-```
+Each class entry includes:
 
-### Instructor
-```javascript
-{
-  id: "uuid-string",
-  name: "Maria Santos",
-  styles: ["Contemporary", "Jazz"],  // Styles they teach
-  notes: "Great at breaking down technique"
-}
-```
-
-### Dance Styles
-```javascript
-{
-  id: "uuid-string",
-  name: "Contemporary",
-  isCustom: false  // true for user-added styles
-}
-```
-
-### localStorage Key
-```
-dct_classes → JSON array of class entries
-```
-
-### Data Persistence Helper Functions
-```javascript
-// Get all classes from localStorage (returns JSON array)
-getClasses()
-
-// Save all classes to localStorage (stores as JSON array)
-saveClasses(classes)
-```
+* id
+* className
+* style
+* instructor
+* date
+* location
+* notes
 
 ---
 
-## Default Dance Styles
+# Core Features
 
-- Ballet
-- Contemporary
-- Jazz
-- Hip Hop
-- Modern
-- Tap
-- Lyrical
-- House
-- Breaking
-- Heels
-- Afro
-- Latin (Salsa, Bachata, etc.)
-- Ballroom
-- Other
+## 1. User Authentication
+
+Users can:
+
+* Sign up
+* Log in
+* Log out
+
+Sessions persist so users remain logged in after refreshing the page.
 
 ---
 
-## UI Layout
+## 2. Create Dance Classes
 
-```
-┌─────────────────────────────────────────────────────┐
-│  Dance Class Tracker                      [+ Add]   │
-├─────────────────────────────────────────────────────┤
-│  [Classes]  [Instructors]  [Styles]                 │  ← Navigation tabs
-├─────────────────────────────────────────────────────┤
-│                                                     │
-│  ┌─────────────────────────────────────────────┐   │
-│  │ Mar 9, 2026 • Contemporary                  │   │
-│  │ Instructor: Maria Santos                    │   │
-│  │ "Focused on floor work and transitions..." │   │
-│  │                            [Edit] [Delete]  │   │
-│  └─────────────────────────────────────────────┘   │
-│                                                     │
-│  ┌─────────────────────────────────────────────┐   │
-│  │ Mar 7, 2026 • Hip Hop                       │   │
-│  │ Instructor: DJ Mike                         │   │
-│  │ "Learned new choreo to..."                  │   │
-│  │                            [Edit] [Delete]  │   │
-│  └─────────────────────────────────────────────┘   │
-│                                                     │
-└─────────────────────────────────────────────────────┘
-```
+Users can add a new class by filling out a form including:
+
+* class name
+* dance style
+* instructor
+* date
+* location
+* notes
 
 ---
 
-## Implementation Order
+## 3. Edit Dance Classes
 
-1. **Set up HTML structure** - Basic layout with navigation
-2. **Add CSS styling** - Clean, mobile-friendly design
-3. **Implement localStorage utilities** - Save/load/delete functions
-4. **Build class logging feature** - Form and list display
-5. **Add edit/delete functionality** - CRUD operations
-6. **Implement instructors view** - List and manage instructors
-7. **Add styles management** - Custom style support
-8. **Polish and test** - Edge cases, empty states, validation
+Users can update existing class entries if details change.
 
 ---
 
-## Getting Started
+## 4. Delete Dance Classes
 
-To run the app:
-1. Open `index.html` in any web browser
-2. No build tools or server required
+Users can remove classes they no longer want to track.
 
-To clear all data:
-- Open browser DevTools → Application → localStorage → Clear
+---
+
+## 5. Filter Classes
+
+Users can filter classes by:
+
+* dance style
+* instructor
+
+This helps quickly locate specific classes.
+
+---
+
+## 6. Sort Classes
+
+Users can sort their classes by:
+
+* date
+* dance style
+
+---
+
+## 7. Theme Preference
+
+Users can toggle between light and dark themes. The preference is saved so it remains after refreshing the page.
+
+---
+
+# Responsive Design Plan
+
+The application will support both desktop and mobile devices.
+
+Design approach:
+
+Desktop
+
+* multi-column layout
+* class cards displayed in grid
+
+Mobile
+
+* single column layout
+* stacked class cards
+* simplified navigation
+
+Responsive tools used:
+
+* Flexbox
+* CSS Grid
+* media queries
+
+---
+
+# Application Pages
+
+Login / Sign Up Page
+Allows users to authenticate before accessing the app.
+
+Dashboard
+Displays the user’s list of dance classes.
+
+Add/Edit Class Form
+Form used to create or modify class entries.
+
+Class Cards
+Displays class information with edit and delete options.
+
+---
+
+# Security Considerations
+
+Firestore security rules will ensure:
+
+* Users can only access their own data
+* Unauthorized users cannot read or write class data
+
+---
+
+# Deployment Plan
+
+The application will be deployed using GitHub Pages.
+
+Steps:
+
+1. Push project to GitHub repository
+2. Enable GitHub Pages
+3. Deploy the application to a public URL
+
+The final version will be fully functional in production with no console errors.
+
+---
+
+# Future Enhancements
+
+Possible future improvements include:
+
+* Calendar view for classes
+* Notifications for upcoming classes
+* Attendance tracking
+* Data visualizations showing class activity
+* Instructor rating system
+
+---
+
+# Development Process
+
+1. Set up project structure
+2. Implement authentication
+3. Connect Firestore database
+4. Build CRUD class features
+5. Implement filtering and sorting
+6. Add responsive design
+7. Test functionality and fix bugs
+8. Deploy the application
